@@ -228,7 +228,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
 /* ===== QUADRO ===== */
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 #view-quadro h2.section{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-soft);font-weight:700;margin:14px 0 8px}
-#view-quadro .intake{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#view-quadro .intake{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 #view-quadro .col{background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);padding:9px 11px;display:flex;flex-direction:column}
 #view-quadro .col-head{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 #view-quadro .badge{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
@@ -249,7 +249,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
 #view-quadro .col-msg:not(:empty){margin-top:6px}
 #view-quadro .stickyhead{position:sticky;z-index:40;background:var(--bg);padding:12px 0 10px;transition:box-shadow .18s}
 #view-quadro .stickyhead.stuck{box-shadow:0 14px 18px -12px rgba(33,30,27,.22)}
-#view-quadro .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#view-quadro .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
 #view-quadro .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;box-shadow:var(--shadow)}
 #view-quadro .card .lab{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);font-weight:600}
 #view-quadro .card .val{font-size:27px;font-weight:800;margin-top:5px;letter-spacing:-.02em}
@@ -330,6 +330,11 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
 #view-quadro .btn-danger-solid{background:#C0392B;color:#fff;padding:10px 18px;border-radius:9px;font-weight:700;font-size:14px}
 #view-quadro .btn-danger-solid:disabled{background:#e7c4bf;cursor:not-allowed}
 #view-quadro .btn-danger-solid:not(:disabled):hover{background:#a93226}
+/* ===== status Afastado ===== */
+#view-quadro .badge-d{background:#F0EAF8;color:var(--rem)}
+#view-quadro .card .val.afast{color:var(--rem)}
+#view-quadro .pill.afast{background:#F0EAF8;color:var(--rem)}
+#view-quadro .pill.afast .dot, #view-quadro .d-afast{background:var(--rem)}
 /* ===== empresa (ADM / GESTAO) ===== */
 #view-quadro .emp-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
 #view-quadro .emp-side{display:flex;flex-direction:column;min-width:0}
@@ -571,6 +576,25 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
           </div>
         </div>
       </div>
+      <div class="col">
+        <div class="col-head"><span class="badge badge-d">D</span>
+          <div><div class="col-title">Afastados</div><div class="col-help">Muda o status para Afastado; sai de Benefícios e da folha de ativos.</div></div>
+        </div>
+        <div class="emp-split">
+          <div class="emp-side emp-adm">
+            <div class="emp-lab">ADM</div>
+            <textarea id="boxD_ADM" aria-label="Afastados ADM" placeholder="Só os nomes, um por linha:&#10;Fulano de Tal&#10;Ciclano da Silva"></textarea>
+            <button class="btn-apply" id="btnD_ADM" onclick="aplicar('D','ADM')">Aplicar ADM</button>
+            <div class="col-msg" id="msgD_ADM"></div>
+          </div>
+          <div class="emp-side emp-ges">
+            <div class="emp-lab">GESTÃO</div>
+            <textarea id="boxD_GESTAO" aria-label="Afastados GESTÃO" placeholder="Só os nomes, um por linha:&#10;Fulano de Tal&#10;Ciclano da Silva"></textarea>
+            <button class="btn-apply" id="btnD_GESTAO" onclick="aplicar('D','GESTAO')">Aplicar GESTÃO</button>
+            <div class="col-msg" id="msgD_GESTAO"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div id="q_results" style="display:none">
@@ -578,6 +602,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
         <div class="cards">
           <div class="card accent"><div class="lab">Ativos</div><div class="val ok" id="cAtivos">0</div></div>
           <div class="card"><div class="lab">Em processo</div><div class="val proc" id="cProc">0</div></div>
+          <div class="card"><div class="lab">Afastados</div><div class="val afast" id="cAfast">0</div></div>
           <div class="card"><div class="lab">Desligados</div><div class="val off" id="cOff">0</div></div>
           <div class="card"><div class="lab">Folha (ativos)</div><div class="val money" id="cFolha">R$ 0,00</div></div>
         </div>
@@ -600,6 +625,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
             <option value="">Todos os status</option>
             <option value="Ativo">Ativos</option>
             <option value="Em Processo">Em processo</option>
+            <option value="Afastado">Afastados</option>
             <option value="Desligado">Desligados</option>
           </select>
           <select id="fCpf" onchange="q_render()" title="Filtrar por preenchimento do CPF">
@@ -660,6 +686,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
   <div id="statusMenu" class="status-menu" style="display:none">
     <button class="sm-opt" data-v="Ativo"><span class="dot d-ok"></span>Ativo<span class="chk">✓</span></button>
     <button class="sm-opt" data-v="Em Processo"><span class="dot d-proc"></span>Em Processo<span class="chk">✓</span></button>
+    <button class="sm-opt" data-v="Afastado"><span class="dot d-afast"></span>Afastado<span class="chk">✓</span></button>
     <button class="sm-opt" data-v="Desligado"><span class="dot d-off"></span>Desligado<span class="chk">✓</span></button>
   </div>
 
@@ -985,8 +1012,10 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
    ========================================================================= */
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbx17k5NQvKt4mwWIgDx_gPir6roxynpM2tUaZ3EwJL5KIVVWYDfEPQG8Syy8FaV8jOxqg/exec';
 
-var STATUS = { ATIVO:'Ativo', PROC:'Em Processo', OFF:'Desligado' };
-var CYCLE = [STATUS.ATIVO, STATUS.PROC, STATUS.OFF];
+var STATUS = { ATIVO:'Ativo', PROC:'Em Processo', AFAST:'Afastado', OFF:'Desligado' };
+var CYCLE = [STATUS.ATIVO, STATUS.PROC, STATUS.AFAST, STATUS.OFF];
+var q_STATUSES = [];     // status que o backend publicado reconhece
+var q_BENEF_DIRTY = false; // quadro mudou: Beneficios/Revisao recarregam ao abrir
 var q_DATA = [];
 var EMPS = ['ADM','GESTAO'];
 var EMP_NOME = { ADM:'ADM', GESTAO:'GESTÃO' };
@@ -1078,7 +1107,7 @@ function q_setSync(state, label){
 }
 function setBusy(b){
   busy = b;
-  ['A','B','C'].forEach(function(w){ EMPS.forEach(function(e){ document.getElementById('btn'+w+'_'+e).disabled = b; }); });
+  ['A','B','C','D'].forEach(function(w){ EMPS.forEach(function(e){ document.getElementById('btn'+w+'_'+e).disabled = b; }); });
 }
 
 function q_apiGet(){
@@ -1109,7 +1138,7 @@ function q_recarregar(){
   q_setSync('busy','Sincronizando…');
   q_apiGet().then(function(res){
     if(!res || !res.ok){ throw new Error(res && res.error ? res.error : 'resposta inválida'); }
-    q_COLS = res.cols||0;
+    q_COLS = res.cols||0; q_STATUSES = res.statuses||[];
     adoptData(res.data);
     document.getElementById('q_results').style.display='block';
     buildDeptFilter();
@@ -1175,10 +1204,16 @@ function empBackendOk(){
   alert('O Apps Script publicado ainda não grava a empresa. Publique a nova versão do Codigo.gs e clique em Sincronizar.');
   return false;
 }
+// um backend antigo gravaria 'Afastado' como Ativo
+function afastBackendOk(){
+  if(q_STATUSES.indexOf(STATUS.AFAST)>=0) return true;
+  alert('O Apps Script publicado ainda não reconhece o status Afastado. Publique a nova versão do Codigo.gs e clique em Sincronizar.');
+  return false;
+}
 function aplicar(which, emp){
   if(busy) return;
   if(!GAS_URL){ document.getElementById('q_setupWarn').style.display='block'; return; }
-  if(!empBackendOk()) return;
+  if(!empBackendOk() || (which==='D' && !afastBackendOk())) return;
   var box = document.getElementById('box'+which+'_'+emp);
   var msg = document.getElementById('msg'+which+'_'+emp);
   var recs = parseRecords(box.value);
@@ -1187,7 +1222,7 @@ function aplicar(which, emp){
   setBusy(true); q_setSync('busy','Gravando…'); msg.textContent='Enviando para a planilha…';
   q_apiPost({ action:'apply', box:which, empresa:emp, records:recs }).then(function(res){
     if(!res || !res.ok){ throw new Error(res && res.error ? res.error : 'falha'); }
-    adoptData(res.data);
+    adoptData(res.data); q_BENEF_DIRTY = true;
     var s = res.summary || {};
     if(which==='A'){
       var partes=[];
@@ -1197,6 +1232,8 @@ function aplicar(which, emp){
       msg.textContent = (partes.join(' · ') || 'Nada a fazer') + '.';
     } else if(which==='B'){
       msg.textContent = (s.upd||0)+' desligado(s)' + (s.add? ' · '+s.add+' incluído(s) como desligado':'') + '.';
+    } else if(which==='D'){
+      msg.textContent = (s.upd||0)+' afastado(s).';
     } else {
       msg.textContent = (s.upd||0)+' atualizado(s) p/ em processo' + (s.add? ' · '+s.add+' novo(s)':'') + '.';
     }
@@ -1205,7 +1242,9 @@ function aplicar(which, emp){
     if(outra.length){
       msg.textContent += ' Não aplicado, já consta na '+EMP_NOME[emp==='ADM'?'GESTAO':'ADM']+': '+outra.join(', ')+'. Se a pessoa mudou de empresa, altere na coluna Empresa.';
     }
-    box.value = outra.join('\n');
+    var semCad = s.naoEncontrado || [];
+    if(semCad.length) msg.textContent += ' Não encontrado(s) no quadro: '+semCad.join(', ')+'. Confira a grafia.';
+    box.value = outra.concat(semCad).join('\n');
     document.getElementById('q_results').style.display='block';
     buildDeptFilter(); q_render(); computeSticky();
     q_setSync('ok','Salvo ' + q_nowLabel());
@@ -1218,11 +1257,13 @@ function aplicar(which, emp){
 function setStatus(v){
   var id = statusMenuId; closeStatusMenu();
   if(!id || !GAS_URL) return;
+  if(v===STATUS.AFAST && !afastBackendOk()) return;
   var r = q_DATA.find(function(x){return x.id===id;});
   if(r){ r.status = v; q_render(); } // otimista
   q_setSync('busy','Gravando…');
   q_apiPost({ action:'setStatus', id:id, status:v }).then(function(res){
     if(!res || !res.ok) throw new Error(res && res.error ? res.error : 'falha');
+    q_BENEF_DIRTY = true;
     adoptData(res.data); buildDeptFilter(); q_render();
     q_setSync('ok','Salvo ' + q_nowLabel());
   }).catch(function(err){ q_setSync('err','Falha'); q_recarregar(); console.error(err); });
@@ -1248,7 +1289,7 @@ function zerar(){
   q_apiPost({ action:'clear' }).then(function(res){
     if(!res || !res.ok) throw new Error(res && res.error ? res.error : 'falha');
     adoptData(res.data); buildDeptFilter(); q_render();
-    ['A','B','C'].forEach(function(w){ EMPS.forEach(function(e){ document.getElementById('msg'+w+'_'+e).textContent=''; }); });
+    ['A','B','C','D'].forEach(function(w){ EMPS.forEach(function(e){ document.getElementById('msg'+w+'_'+e).textContent=''; }); });
     q_setSync('ok','Limpo ' + q_nowLabel());
   }).catch(function(err){ q_setSync('err','Falha'); console.error(err); });
 }
@@ -1297,7 +1338,7 @@ function q_filtered(){
   });
 }
 
-function pillClass(st){ return st===STATUS.ATIVO?'on':(st===STATUS.PROC?'proc':'off'); }
+function pillClass(st){ return st===STATUS.ATIVO?'on':(st===STATUS.PROC?'proc':(st===STATUS.AFAST?'afast':'off')); }
 
 function q_render(){
   var base = q_baseEmp();
@@ -1307,6 +1348,7 @@ function q_render(){
   var folha = ativos.reduce(function(a,r){return a + (r.salarioNum||0);},0);
   document.getElementById('cAtivos').textContent = ativos.length;
   document.getElementById('cProc').textContent = proc.length;
+  document.getElementById('cAfast').textContent = base.filter(function(r){return r.status===STATUS.AFAST;}).length;
   document.getElementById('cOff').textContent = off.length;
   document.getElementById('cFolha').textContent = q_money(folha);
 
@@ -2694,6 +2736,7 @@ function showTab(name){
     var v=document.getElementById('view-'+t); if(v) v.style.display=(name===t)?'block':'none';
     var b=document.getElementById('tab-'+t); if(b) b.classList.toggle('active', name===t);
   });
+  if(name!=='quadro' && q_BENEF_DIRTY){ q_BENEF_DIRTY=false; recarregar(); }
   if(name==='revisao' && typeof revisaoOnEnter==='function') revisaoOnEnter();
 }
 function enter(name){ showTab(name); }
