@@ -330,12 +330,35 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
 #view-quadro .btn-danger-solid{background:#C0392B;color:#fff;padding:10px 18px;border-radius:9px;font-weight:700;font-size:14px}
 #view-quadro .btn-danger-solid:disabled{background:#e7c4bf;cursor:not-allowed}
 #view-quadro .btn-danger-solid:not(:disabled):hover{background:#a93226}
+/* ===== empresa (ADM / GESTAO) ===== */
+#view-quadro .emp-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+#view-quadro .emp-side{display:flex;flex-direction:column;min-width:0}
+#view-quadro .emp-side + .emp-side{border-left:1px solid var(--line);padding-left:10px}
+#view-quadro .emp-lab{font-size:11px;font-weight:800;letter-spacing:.05em;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+#view-quadro .emp-lab::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+#view-quadro .emp-adm .emp-lab{color:var(--ow-orange)}
+#view-quadro .emp-ges .emp-lab{color:#2563EB}
+#view-quadro .emp-ges textarea:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+#view-quadro .emp-ges .btn-apply{background:#2563EB}
+#view-quadro .emp-ges .btn-apply:hover{background:#1D4FD0}
+#view-quadro .emp-pill{border:1px solid transparent;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+#view-quadro .emp-pill.adm{background:#FDEFE3;color:var(--ow-orange)}
+#view-quadro .emp-pill.ges{background:#E8EFFD;color:#1D4FD0}
+#view-quadro .emp-pill.none{background:#fff;color:#8A837C;border:1px dashed #cfc9c2}
+#view-quadro .emp-pill:hover{filter:brightness(.97)}
+#view-quadro .d-adm{background:var(--ow-orange)}
+#view-quadro .d-ges{background:#2563EB}
+#view-quadro .d-none{background:#cfc9c2}
+#view-quadro .emp-pend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;background:#FDF6EF;border:1px solid #F0D9C2;border-radius:10px;font-size:13px;color:var(--ink)}
+#view-quadro .emp-pend span{flex:1;min-width:220px;line-height:1.45}
+#view-quadro .emp-pend button{background:#fff;border:1px solid var(--line);padding:7px 12px;font-size:12.5px;color:var(--ink)}
+#view-quadro .emp-pend button:hover{border-color:var(--ow-orange)}
 /* ===== coluna CPF (Quadro) ===== */
 #view-quadro th.cpf, #view-quadro td.cpf-cell{white-space:nowrap}
 #view-quadro td.cpf-cell{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.01em;color:var(--ink);cursor:text;border-radius:6px}
 #view-quadro td.cpf-cell:hover{background:#FBF6F0;box-shadow:inset 0 0 0 1px rgba(200,90,0,.28)}
 #view-quadro select#fCpf.alerta{border-color:var(--ow-orange);color:var(--ow-orange);font-weight:700;background-color:#FDF6EF}
-#view-quadro td.cpf-cell.empty{color:#b8b1aa;font-style:italic;font-family:inherit;font-size:12.5px}
+#view-quadro td.cpf-cell.empty{padding:11px 14px;text-align:left;color:#b8b1aa;font-style:italic;font-family:inherit;font-size:12.5px}
 #view-quadro td.cpf-cell.warn{color:#B4342A;background:#FCEDEB}
 #view-quadro .cpf-flag{display:inline-block;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:#C0392B;color:#fff;font-size:10px;font-weight:800;font-family:inherit;margin-left:5px;vertical-align:1px}
 #view-quadro .cpf-inp{width:100%;min-width:118px;border:1px solid var(--ow-orange);border-radius:6px;padding:5px 7px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink);background:#fff;outline:none;box-shadow:0 0 0 3px rgba(200,90,0,.12)}
@@ -451,7 +474,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
     </div>
   </header>
   <div id="backendWarn" class="backend-warn" style="display:none">
-    <b>Backend desatualizado.</b> A versão publicada no Google é <b id="bwVer">?</b>, com <b id="bwCols">?</b> colunas — o <b>CPF</b> exige a versão de <b>18 colunas</b>. Republique o <code>Codigo.gs</code> como <b>Nova versão</b> e rode <code>setup()</code> uma vez. Este aviso some sozinho quando a versão certa entrar no ar.
+    <b>Backend desatualizado.</b> A versão publicada no Google é <b id="bwVer">?</b>, com <b id="bwCols">?</b> colunas — a <b>Empresa</b> exige a versão de <b>19 colunas</b>. Republique o <code>Codigo.gs</code> como <b>Nova versão</b> e rode <code>setup()</code> uma vez. Este aviso some sozinho quando a versão certa entrar no ar.
   </div>
   <div id="landing" class="landing">
     <div class="landing-inner">
@@ -489,31 +512,64 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
       <b>Configuração pendente:</b> abra o arquivo e preencha a constante <code>GAS_URL</code> com a URL <code>/exec</code> do seu Web App do Apps Script. Enquanto isso, o quadro não consegue ler nem gravar na planilha.
     </div>
 
-    <h2 class="section">Atualizar o quadro — cole em uma das colunas e aplique</h2>
+    <h2 class="section">Atualizar o quadro — cole no lado da empresa (ADM ou GESTÃO) e aplique</h2>
     <div class="intake">
       <div class="col">
         <div class="col-head"><span class="badge badge-a">A</span>
           <div><div class="col-title">Admissões</div><div class="col-help" title="O intervalo (ex.: 45 + 45) pode ser colado numa linha extra, é opcional.">Novo entra como Ativo; existente é reativado.</div></div>
         </div>
-        <textarea id="boxA" placeholder="Nome&#10;Cargo - Departamento&#10;R$ 1.742,36&#10;Escala"></textarea>
-        <button class="btn-apply" id="btnA" onclick="aplicar('A')">Aplicar admissões</button>
-        <div class="col-msg" id="msgA"></div>
+        <div class="emp-split">
+          <div class="emp-side emp-adm">
+            <div class="emp-lab">ADM</div>
+            <textarea id="boxA_ADM" aria-label="Admissões ADM" placeholder="Nome&#10;Cargo - Departamento&#10;R$ 1.742,36&#10;Escala"></textarea>
+            <button class="btn-apply" id="btnA_ADM" onclick="aplicar('A','ADM')">Aplicar ADM</button>
+            <div class="col-msg" id="msgA_ADM"></div>
+          </div>
+          <div class="emp-side emp-ges">
+            <div class="emp-lab">GESTÃO</div>
+            <textarea id="boxA_GESTAO" aria-label="Admissões GESTÃO" placeholder="Nome&#10;Cargo - Departamento&#10;R$ 1.742,36&#10;Escala"></textarea>
+            <button class="btn-apply" id="btnA_GESTAO" onclick="aplicar('A','GESTAO')">Aplicar GESTÃO</button>
+            <div class="col-msg" id="msgA_GESTAO"></div>
+          </div>
+        </div>
       </div>
       <div class="col">
         <div class="col-head"><span class="badge badge-b">B</span>
           <div><div class="col-title">Desligamentos</div><div class="col-help">Muda o status para Desligado.</div></div>
         </div>
-        <textarea id="boxB" placeholder="Só os nomes, um por linha:&#10;Fulano de Tal&#10;Ciclano da Silva"></textarea>
-        <button class="btn-apply" id="btnB" onclick="aplicar('B')">Aplicar desligamentos</button>
-        <div class="col-msg" id="msgB"></div>
+        <div class="emp-split">
+          <div class="emp-side emp-adm">
+            <div class="emp-lab">ADM</div>
+            <textarea id="boxB_ADM" aria-label="Desligamentos ADM" placeholder="Só os nomes, um por linha:&#10;Fulano de Tal&#10;Ciclano da Silva"></textarea>
+            <button class="btn-apply" id="btnB_ADM" onclick="aplicar('B','ADM')">Aplicar ADM</button>
+            <div class="col-msg" id="msgB_ADM"></div>
+          </div>
+          <div class="emp-side emp-ges">
+            <div class="emp-lab">GESTÃO</div>
+            <textarea id="boxB_GESTAO" aria-label="Desligamentos GESTÃO" placeholder="Só os nomes, um por linha:&#10;Fulano de Tal&#10;Ciclano da Silva"></textarea>
+            <button class="btn-apply" id="btnB_GESTAO" onclick="aplicar('B','GESTAO')">Aplicar GESTÃO</button>
+            <div class="col-msg" id="msgB_GESTAO"></div>
+          </div>
+        </div>
       </div>
       <div class="col">
         <div class="col-head"><span class="badge badge-c">C</span>
           <div><div class="col-title">Em Processo</div><div class="col-help">Admissão ainda não concluída.</div></div>
         </div>
-        <textarea id="boxC" placeholder="Nome&#10;Cargo - Departamento&#10;R$ 0.000,00&#10;Escala"></textarea>
-        <button class="btn-apply" id="btnC" onclick="aplicar('C')">Aplicar em processo</button>
-        <div class="col-msg" id="msgC"></div>
+        <div class="emp-split">
+          <div class="emp-side emp-adm">
+            <div class="emp-lab">ADM</div>
+            <textarea id="boxC_ADM" aria-label="Em processo ADM" placeholder="Nome&#10;Cargo - Departamento&#10;R$ 0.000,00&#10;Escala"></textarea>
+            <button class="btn-apply" id="btnC_ADM" onclick="aplicar('C','ADM')">Aplicar ADM</button>
+            <div class="col-msg" id="msgC_ADM"></div>
+          </div>
+          <div class="emp-side emp-ges">
+            <div class="emp-lab">GESTÃO</div>
+            <textarea id="boxC_GESTAO" aria-label="Em processo GESTÃO" placeholder="Nome&#10;Cargo - Departamento&#10;R$ 0.000,00&#10;Escala"></textarea>
+            <button class="btn-apply" id="btnC_GESTAO" onclick="aplicar('C','GESTAO')">Aplicar GESTÃO</button>
+            <div class="col-msg" id="msgC_GESTAO"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -533,6 +589,12 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
             <input id="q_search" type="text" placeholder="Buscar por nome, cargo ou departamento…" oninput="q_render()" />
           </div>
+          <select id="fEmp" onchange="q_render()" title="Filtrar por empresa">
+            <option value="">ADM + GESTÃO</option>
+            <option value="ADM">Só ADM</option>
+            <option value="GESTAO">Só GESTÃO</option>
+            <option value="sem">Sem empresa</option>
+          </select>
           <select id="fDept" onchange="q_render()"><option value="">Todos os departamentos</option></select>
           <select id="fStatus" onchange="q_render()">
             <option value="">Todos os status</option>
@@ -547,12 +609,14 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
             <option value="erro">CPF com problema</option>
           </select>
           <select id="q_fSort" onchange="q_render()">
-            <option value="dept">Agrupar por departamento</option>
             <option value="nome">Ordem alfabética</option>
+            <option value="dept">Agrupar por departamento</option>
             <option value="status">Por status</option>
           </select>
         </div>
       </div>
+
+      <div class="emp-pend" id="empPend" style="display:none"></div>
 
       <div class="table-wrap">
         <table>
@@ -563,7 +627,8 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
               <th>Departamento</th>
               <th class="esc">Escala</th>
               <th class="num">Salário</th>
-              <th style="width:160px">Status</th>
+              <th style="width:150px">Status</th>
+              <th style="width:104px">Empresa</th>
               <th style="width:36px"></th>
             </tr>
           </thead>
@@ -596,6 +661,12 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
     <button class="sm-opt" data-v="Ativo"><span class="dot d-ok"></span>Ativo<span class="chk">✓</span></button>
     <button class="sm-opt" data-v="Em Processo"><span class="dot d-proc"></span>Em Processo<span class="chk">✓</span></button>
     <button class="sm-opt" data-v="Desligado"><span class="dot d-off"></span>Desligado<span class="chk">✓</span></button>
+  </div>
+
+  <div id="empMenu" class="status-menu" style="display:none">
+    <button class="sm-opt" data-v="ADM"><span class="dot d-adm"></span>ADM<span class="chk">✓</span></button>
+    <button class="sm-opt" data-v="GESTAO"><span class="dot d-ges"></span>GESTÃO<span class="chk">✓</span></button>
+    <button class="sm-opt" data-v=""><span class="dot d-none"></span>Sem empresa<span class="chk">✓</span></button>
   </div>
 
   <div id="qcpfOverlay" class="overlay" style="display:none">
@@ -917,6 +988,10 @@ var GAS_URL = 'https://script.google.com/macros/s/AKfycbx17k5NQvKt4mwWIgDx_gPir6
 var STATUS = { ATIVO:'Ativo', PROC:'Em Processo', OFF:'Desligado' };
 var CYCLE = [STATUS.ATIVO, STATUS.PROC, STATUS.OFF];
 var q_DATA = [];
+var EMPS = ['ADM','GESTAO'];
+var EMP_NOME = { ADM:'ADM', GESTAO:'GESTÃO' };
+var q_COLS = 0;          // colunas do backend publicado (empresa exige 19)
+var empMenuId = null;
 var statusMenuId = null;
 var pendingDeleteId = null;
 var busy = false;
@@ -1003,7 +1078,7 @@ function q_setSync(state, label){
 }
 function setBusy(b){
   busy = b;
-  ['A','B','C'].forEach(function(w){ document.getElementById('btn'+w).disabled = b; });
+  ['A','B','C'].forEach(function(w){ EMPS.forEach(function(e){ document.getElementById('btn'+w+'_'+e).disabled = b; }); });
 }
 
 function q_apiGet(){
@@ -1023,7 +1098,7 @@ function adoptData(list){
       id:r.id, nome:r.nome, cargo:r.cargo||'', dept:r.dept||'Sem departamento',
       deptKey:normDept(r.dept), salarioNum:Number(r.salarioNum||0),
       escala:r.escala||'', intervalo:r.intervalo||'', status:r.status||'Ativo',
-      cpf:r.cpf||'',
+      cpf:r.cpf||'', empresa:r.empresa||'',
       atualizadoEm:r.atualizadoEm||''
     };
   });
@@ -1034,6 +1109,7 @@ function q_recarregar(){
   q_setSync('busy','Sincronizando…');
   q_apiGet().then(function(res){
     if(!res || !res.ok){ throw new Error(res && res.error ? res.error : 'resposta inválida'); }
+    q_COLS = res.cols||0;
     adoptData(res.data);
     document.getElementById('q_results').style.display='block';
     buildDeptFilter();
@@ -1093,16 +1169,23 @@ function parseRecords(text){
 }
 
 /* ----------------- acoes ----------------- */
-function aplicar(which){
+// sem a coluna empresa no Apps Script publicado, a gravacao perderia a empresa em silencio
+function empBackendOk(){
+  if(q_COLS>=19) return true;
+  alert('O Apps Script publicado ainda não grava a empresa. Publique a nova versão do Codigo.gs e clique em Sincronizar.');
+  return false;
+}
+function aplicar(which, emp){
   if(busy) return;
   if(!GAS_URL){ document.getElementById('q_setupWarn').style.display='block'; return; }
-  var box = document.getElementById('box'+which);
-  var msg = document.getElementById('msg'+which);
+  if(!empBackendOk()) return;
+  var box = document.getElementById('box'+which+'_'+emp);
+  var msg = document.getElementById('msg'+which+'_'+emp);
   var recs = parseRecords(box.value);
-  if(recs.length===0){ msg.textContent = 'Cole algum dado nesta coluna antes de aplicar.'; return; }
+  if(recs.length===0){ msg.textContent = 'Cole algum dado aqui antes de aplicar.'; return; }
 
   setBusy(true); q_setSync('busy','Gravando…'); msg.textContent='Enviando para a planilha…';
-  q_apiPost({ action:'apply', box:which, records:recs }).then(function(res){
+  q_apiPost({ action:'apply', box:which, empresa:emp, records:recs }).then(function(res){
     if(!res || !res.ok){ throw new Error(res && res.error ? res.error : 'falha'); }
     adoptData(res.data);
     var s = res.summary || {};
@@ -1117,7 +1200,12 @@ function aplicar(which){
     } else {
       msg.textContent = (s.upd||0)+' atualizado(s) p/ em processo' + (s.add? ' · '+s.add+' novo(s)':'') + '.';
     }
-    box.value='';
+    // nome que so existe na outra empresa nao e gravado: fica na caixa para conferir
+    var outra = s.outraEmpresa || [];
+    if(outra.length){
+      msg.textContent += ' Não aplicado, já consta na '+EMP_NOME[emp==='ADM'?'GESTAO':'ADM']+': '+outra.join(', ')+'. Se a pessoa mudou de empresa, altere na coluna Empresa.';
+    }
+    box.value = outra.join('\n');
     document.getElementById('q_results').style.display='block';
     buildDeptFilter(); q_render(); computeSticky();
     q_setSync('ok','Salvo ' + q_nowLabel());
@@ -1155,12 +1243,12 @@ function doRemove(){
 
 function zerar(){
   if(!GAS_URL) return;
-  if(!confirm('Isto apaga TODOS os colaboradores da planilha. Deseja continuar?')) return;
+  if(!confirm('Isto apaga TODOS os colaboradores da planilha, da ADM e da GESTÃO. Deseja continuar?')) return;
   q_setSync('busy','Limpando…');
   q_apiPost({ action:'clear' }).then(function(res){
     if(!res || !res.ok) throw new Error(res && res.error ? res.error : 'falha');
     adoptData(res.data); buildDeptFilter(); q_render();
-    ['A','B','C'].forEach(function(w){ document.getElementById('msg'+w).textContent=''; });
+    ['A','B','C'].forEach(function(w){ EMPS.forEach(function(e){ document.getElementById('msg'+w+'_'+e).textContent=''; }); });
     q_setSync('ok','Limpo ' + q_nowLabel());
   }).catch(function(err){ q_setSync('err','Falha'); console.error(err); });
 }
@@ -1177,12 +1265,19 @@ function buildDeptFilter(){
   if(prev) sel.value = prev;
 }
 
+// base da tela conforme o filtro de empresa (cards, departamentos e tabela usam a mesma)
+function q_baseEmp(){
+  var fe = document.getElementById('fEmp').value;
+  if(!fe) return q_DATA.slice();
+  return q_DATA.filter(function(r){ return fe==='sem' ? !r.empresa : r.empresa===fe; });
+}
+
 function q_filtered(){
   var q = q_normKey(document.getElementById('q_search').value);
   var fd = document.getElementById('fDept').value;
   var fs = document.getElementById('fStatus').value;
   var fc = document.getElementById('fCpf').value;
-  return q_DATA.filter(function(r){
+  return q_baseEmp().filter(function(r){
     if(fd && r.deptKey !== fd) return false;
     if(fs && r.status !== fs) return false;
     if(fc){
@@ -1205,9 +1300,10 @@ function q_filtered(){
 function pillClass(st){ return st===STATUS.ATIVO?'on':(st===STATUS.PROC?'proc':'off'); }
 
 function q_render(){
-  var ativos = q_DATA.filter(function(r){return r.status===STATUS.ATIVO;});
-  var proc = q_DATA.filter(function(r){return r.status===STATUS.PROC;});
-  var off = q_DATA.filter(function(r){return r.status===STATUS.OFF;});
+  var base = q_baseEmp();
+  var ativos = base.filter(function(r){return r.status===STATUS.ATIVO;});
+  var proc = base.filter(function(r){return r.status===STATUS.PROC;});
+  var off = base.filter(function(r){return r.status===STATUS.OFF;});
   var folha = ativos.reduce(function(a,r){return a + (r.salarioNum||0);},0);
   document.getElementById('cAtivos').textContent = ativos.length;
   document.getElementById('cProc').textContent = proc.length;
@@ -1222,16 +1318,23 @@ function q_render(){
 
   // conta CPFs repetidos no quadro inteiro (nao so no filtro) para sinalizar duplicidade.
   // precisa vir ANTES de q_filtered(), que usa esse mapa no filtro "CPF com problema".
+  // a mesma pessoa em empresas diferentes (saiu de uma, entrou na outra) nao e duplicidade.
   q_CPF_DUP = {};
-  q_DATA.forEach(function(x){ var d=q_cpfDigits(x.cpf); if(d.length===11) q_CPF_DUP[d]=(q_CPF_DUP[d]||0)+1; });
+  var porCpf = {};
+  q_DATA.forEach(function(x){
+    var d=q_cpfDigits(x.cpf); if(d.length!==11) return;
+    var c=porCpf[d]||(porCpf[d]={ADM:0,GESTAO:0,sem:0}); c[x.empresa||'sem']++;
+  });
+  Object.keys(porCpf).forEach(function(d){ var c=porCpf[d]; q_CPF_DUP[d]=Math.max(c.ADM,c.GESTAO)+c.sem; });
 
   q_atualizaFiltroCpf();
+  q_renderPend();
 
   var rows = q_filtered();
   var sort = document.getElementById('q_fSort').value;
   var tbody = document.getElementById('q_tbody');
   if(rows.length===0){
-    tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><b>Nada para mostrar</b>Ajuste a busca/filtros ou aplique uma admissão.</div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><b>Nada para mostrar</b>Ajuste a busca/filtros ou aplique uma admissão.</div></td></tr>';
     computeSticky(); return;
   }
 
@@ -1241,7 +1344,7 @@ function q_render(){
     var cur=null;
     rows.forEach(function(r){
       if(r.dept!==cur){ cur=r.dept; var n=rows.filter(function(x){return x.dept===cur;}).length;
-        html += '<tr class="grp"><td colspan="7">'+q_esc(cur)+'<span class="cnt">'+n+'</span></td></tr>'; }
+        html += '<tr class="grp"><td colspan="8">'+q_esc(cur)+'<span class="cnt">'+n+'</span></td></tr>'; }
       html += q_rowHtml(r);
     });
   } else {
@@ -1257,7 +1360,7 @@ function q_render(){
 function q_atualizaFiltroCpf(){
   var sel=document.getElementById('fCpf'); if(!sel) return;
   var sem=0, com=0, erro=0;
-  q_DATA.forEach(function(r){
+  q_baseEmp().forEach(function(r){
     var d=q_cpfDigits(r.cpf);
     if(!d){ sem++; return; }
     com++;
@@ -1289,8 +1392,58 @@ function q_rowHtml(r){
     + '<td class="esc">'+escTxt+interv+'</td>'
     + '<td class="num">'+sal+'</td>'
     + '<td><button class="pill '+pillClass(r.status)+'" title="Alterar status" onclick="openStatusMenu(event,\''+r.id+'\')"><span class="dot"></span>'+r.status+'<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button></td>'
+    + '<td>'+q_empPill(r)+'</td>'
     + '<td><button class="row-del" title="Remover do quadro" onclick="askRemover(\''+r.id+'\')">&times;</button></td>'
     + '</tr>';
+}
+
+/* ----------------- empresa ----------------- */
+function q_empPill(r){
+  var cls = r.empresa==='ADM' ? 'adm' : r.empresa==='GESTAO' ? 'ges' : 'none';
+  return '<button class="emp-pill '+cls+'" title="Alterar empresa" onclick="openEmpMenu(event,\''+r.id+'\')">'+(EMP_NOME[r.empresa]||'definir')+'</button>';
+}
+function openEmpMenu(ev, id){
+  ev.stopPropagation(); closeStatusMenu();
+  empMenuId = id;
+  var menu = document.getElementById('empMenu'), r = ev.currentTarget.getBoundingClientRect();
+  menu.style.display = 'block';
+  var mw = menu.offsetWidth, mh = menu.offsetHeight, left = r.left, top = r.bottom + 6;
+  if(left + mw > window.innerWidth - 10) left = window.innerWidth - 10 - mw;
+  if(top + mh > window.innerHeight - 10) top = r.top - mh - 6;
+  menu.style.left = Math.max(10,left) + 'px';
+  menu.style.top = Math.max(10,top) + 'px';
+  var p = q_findById(id), cur = p ? p.empresa : '';
+  menu.querySelectorAll('.sm-opt').forEach(function(o){ o.classList.toggle('active', o.getAttribute('data-v')===cur); });
+}
+function closeEmpMenu(){ document.getElementById('empMenu').style.display='none'; empMenuId=null; }
+function setEmpresa(v){
+  var id = empMenuId; closeEmpMenu();
+  if(id) q_gravaEmpresa([id], v);
+}
+function q_gravaEmpresa(ids, emp){
+  if(!ids.length || !GAS_URL || !empBackendOk()) return;
+  q_setSync('busy','Gravando empresa…');
+  q_apiPost({ action:'saveConfigBatch', items:ids.map(function(i){ return { id:i, empresa:emp }; }) }).then(function(res){
+    if(!res || !res.ok) throw new Error(res && res.error ? res.error : 'falha');
+    adoptData(res.data); buildDeptFilter(); q_render();
+    q_setSync('ok','Salvo ' + q_nowLabel());
+  }).catch(function(err){ q_setSync('err','Falha ao gravar empresa'); q_recarregar(); console.error(err); });
+}
+// faixa que so aparece enquanto houver gente sem empresa
+function q_semEmpVisiveis(){ return q_filtered().filter(function(r){ return !r.empresa; }); }
+function q_renderPend(){
+  var el = document.getElementById('empPend');
+  var total = q_DATA.filter(function(r){ return !r.empresa; }).length;
+  if(!total || q_COLS<19){ el.style.display='none'; return; }
+  var n = q_semEmpVisiveis().length;
+  el.style.display = 'flex';
+  el.innerHTML = '<span><b>'+total+'</b> colaborador(es) sem empresa. Use a busca e os filtros e marque de uma vez os <b>'+n+'</b> sem empresa que estão na lista.</span>'
+    + (n ? '<button onclick="q_marcarLote(\'ADM\')">Marcar '+n+' como ADM</button><button onclick="q_marcarLote(\'GESTAO\')">Marcar '+n+' como GESTÃO</button>' : '');
+}
+function q_marcarLote(emp){
+  var l = q_semEmpVisiveis();
+  if(!l.length || !confirm('Marcar '+l.length+' colaborador(es) como '+EMP_NOME[emp]+'?')) return;
+  q_gravaEmpresa(l.map(function(r){ return r.id; }), emp);
 }
 
 /* ----------------- CPF: celula editavel ----------------- */
@@ -1358,7 +1511,7 @@ function q_saveCpf(id, cpf){
 }
 
 function openStatusMenu(ev, id){
-  ev.stopPropagation();
+  ev.stopPropagation(); closeEmpMenu();
   statusMenuId = id;
   var btn = ev.currentTarget;
   var menu = document.getElementById('statusMenu');
@@ -1408,14 +1561,14 @@ function onScroll(){
 function q_exportRows(){
   return q_filtered().map(function(r){
     return { 'CPF':q_cpfMask(r.cpf), 'Nome':r.nome, 'Cargo':r.cargo, 'Departamento':r.dept, 'Salario':r.salarioNum,
-             'Escala':r.escala, 'Intervalo':r.intervalo, 'Status':r.status, 'Atualizado_em':r.atualizadoEm };
+             'Escala':r.escala, 'Intervalo':r.intervalo, 'Status':r.status, 'Atualizado_em':r.atualizadoEm, 'Empresa':EMP_NOME[r.empresa]||'' };
   });
 }
 function q_exportXLSX(){
   var rows = q_exportRows();
   if(rows.length===0){ alert('Nenhum registro para exportar com os filtros atuais.'); return; }
   var ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{wch:16},{wch:34},{wch:34},{wch:24},{wch:12},{wch:40},{wch:12},{wch:13},{wch:16}];
+  ws['!cols'] = [{wch:16},{wch:34},{wch:34},{wch:24},{wch:12},{wch:40},{wch:12},{wch:13},{wch:16},{wch:10}];
   // forca o CPF como texto, senao o Excel come o zero a esquerda e vira numero
   for(var i=0;i<rows.length;i++){
     var cel = ws[XLSX.utils.encode_cell({c:0, r:i+1})];
@@ -1621,11 +1774,15 @@ document.getElementById('qcpfOverlay').addEventListener('click', function(e){ if
 document.querySelectorAll('#statusMenu .sm-opt').forEach(function(o){
   o.addEventListener('click', function(e){ e.stopPropagation(); setStatus(o.getAttribute('data-v')); });
 });
+document.querySelectorAll('#empMenu .sm-opt').forEach(function(o){
+  o.addEventListener('click', function(e){ e.stopPropagation(); setEmpresa(o.getAttribute('data-v')); });
+});
 document.addEventListener('click', function(e){
+  if(!document.getElementById('empMenu').contains(e.target)) closeEmpMenu();
   var menu = document.getElementById('statusMenu');
   if(menu.style.display==='block' && !menu.contains(e.target)) closeStatusMenu();
 });
-window.addEventListener('scroll', function(){ closeStatusMenu(); onScroll(); }, true);
+window.addEventListener('scroll', function(){ closeStatusMenu(); closeEmpMenu(); onScroll(); }, true);
 window.addEventListener('resize', function(){ computeSticky(); });
 document.getElementById('delInput').addEventListener('input', function(){
   document.getElementById('delBtn').disabled = this.value.trim().toLowerCase() !== 'confirmar';
@@ -1634,7 +1791,7 @@ document.getElementById('delInput').addEventListener('keydown', function(e){
   if(e.key==='Enter' && !document.getElementById('delBtn').disabled) doRemove();
 });
 document.getElementById('confirmOverlay').addEventListener('click', function(e){ if(e.target===this) closeConfirm(); });
-document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeStatusMenu(); closeConfirm(); qcpfClose(); } });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeStatusMenu(); closeEmpMenu(); closeConfirm(); qcpfClose(); } });
 
 /* ----------------- init ----------------- */
 (function init(){
@@ -2359,7 +2516,7 @@ function checkBackend(){
   var vEl=document.getElementById('bwVer'), cEl=document.getElementById('bwCols');
   if(vEl) vEl.textContent = ver || 'antiga (sem carimbo de versão)';
   if(cEl) cEl.textContent = cols || '?';
-  w.style.display = (cols!==18) ? 'block' : 'none';
+  w.style.display = (cols<19) ? 'block' : 'none';
 }
 var _calcT = null;
 // Espelha a tabela calculada (com nome) para a aba Beneficios_Calculado. Debounced para juntar edicoes rapidas.
