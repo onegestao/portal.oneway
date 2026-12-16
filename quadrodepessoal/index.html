@@ -392,6 +392,52 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
 #view-quadro thead th.esc, #view-quadro tbody td.esc{display:none}
 #view-quadro .hint.right{display:none}
 }
+/* ===== Quadro compacto ===== */
+#view-quadro .wrap{padding-top:10px}
+#view-quadro .qbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#view-quadro .qacts{display:flex;gap:5px;flex-wrap:wrap}
+#view-quadro .qact{background:#fff;border:1px solid var(--line);color:var(--ink);padding:6px 11px;font-size:12.5px;border-radius:7px}
+#view-quadro .qact:hover{border-color:var(--ow-orange)}
+#view-quadro .qact[aria-expanded="true"]{background:var(--dark);border-color:var(--dark);color:#fff}
+#view-quadro .qstats{display:flex;gap:4px 16px;flex-wrap:wrap;margin-left:auto;font-size:12.5px;color:var(--ink-soft)}
+#view-quadro .qstats b{font-size:14px;font-weight:800;margin-left:3px;color:var(--ink);font-variant-numeric:tabular-nums}
+#view-quadro .qstats b.ok{color:var(--ok)} #view-quadro .qstats b.proc{color:var(--proc)}
+#view-quadro .qstats b.afast{color:var(--rem)} #view-quadro .qstats b.off{color:var(--off)}
+#view-quadro .intake{display:block;margin-top:8px}
+#view-quadro .intake .col{display:none;padding:8px 11px 10px;box-shadow:none}
+#view-quadro .intake .col.open{display:flex}
+#view-quadro .intake .col-head{margin-bottom:5px}
+#view-quadro .intake .btn-apply{align-self:flex-start;padding:5px 14px;font-size:12px}
+#view-quadro .stickyhead{padding:8px 0 6px}
+#view-quadro .toolbar{gap:6px;margin-top:0}
+#view-quadro .toolbar select{padding:6px 8px;font-size:12.5px;border-radius:7px;max-width:190px}
+#view-quadro .search input{padding:6px 10px 6px 30px;font-size:12.5px;border-radius:7px}
+#view-quadro .search svg{left:9px;width:14px;height:14px}
+#view-quadro .emp-pend{margin-top:0;margin-bottom:6px;padding:6px 10px;font-size:12.5px}
+#view-quadro .table-wrap{margin-top:0;border-radius:9px;box-shadow:none}
+#view-quadro #q_results table{font-size:12.5px;table-layout:fixed}
+#view-quadro #q_results thead th{padding:6px 10px;font-size:10.5px}
+#view-quadro #q_results thead th:first-child{border-top-left-radius:9px}
+#view-quadro #q_results thead th:last-child{border-top-right-radius:9px}
+#view-quadro #q_results tbody td{padding:4px 10px;height:40px}
+#view-quadro #q_results tbody td.lin{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-quadro #q_results .lin .nm, #view-quadro #q_results .lin .role{overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+#view-quadro #q_results .role{font-size:11px;margin-top:0}
+#view-quadro #q_results td.cpf-cell{font-size:12px}
+#view-quadro #q_results .cpf-inp{min-width:0;padding:2px 5px;font-size:12px}
+#view-quadro #q_results .grp td{padding:4px 10px;font-size:11px;height:auto}
+#view-quadro #q_results .empty:not(.cpf-cell){padding:28px 20px}
+#view-quadro #q_results .pill{padding:2px 8px;font-size:11.5px;gap:5px}
+#view-quadro #q_results .emp-pill{padding:2px 8px;font-size:11px}
+#view-quadro #q_results .row-del{padding:2px 5px}
+#view-quadro .export-bar{margin-top:10px;gap:6px}
+#view-quadro .export-bar .btn-export, #view-quadro .export-bar .btn-danger{padding:6px 11px;font-size:12.5px;border-radius:7px}
+#view-quadro .foot{margin-top:10px;font-size:11.5px}
+@media (max-width:880px){
+#view-quadro .qstats{margin-left:0}
+#view-quadro #q_results table{table-layout:auto}
+#view-quadro #q_results tbody td.lin{white-space:normal}
+}
 #view-revisao .rev-title{font-size:18px;font-weight:800;color:var(--ink);margin:0 0 12px;padding-bottom:12px;border-bottom:2px solid var(--ow-orange);display:inline-block}
 #view-revisao .rev-intro{font-size:13px;color:var(--ink-soft);line-height:1.65;margin-bottom:14px;max-width:920px}
 #view-revisao .rev-textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:1.5;resize:vertical;background:#fff;color:var(--ink)}
@@ -517,9 +563,23 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
       <b>Configuração pendente:</b> abra o arquivo e preencha a constante <code>GAS_URL</code> com a URL <code>/exec</code> do seu Web App do Apps Script. Enquanto isso, o quadro não consegue ler nem gravar na planilha.
     </div>
 
-    <h2 class="section">Atualizar o quadro — cole no lado da empresa (ADM ou GESTÃO) e aplique</h2>
+    <div class="qbar">
+      <div class="qacts" role="group" aria-label="Atualizar o quadro">
+        <button class="qact" id="actA" aria-expanded="false" aria-controls="colA" onclick="q_painel('A')">Admissões</button>
+        <button class="qact" id="actB" aria-expanded="false" aria-controls="colB" onclick="q_painel('B')">Desligamentos</button>
+        <button class="qact" id="actC" aria-expanded="false" aria-controls="colC" onclick="q_painel('C')">Em processo</button>
+        <button class="qact" id="actD" aria-expanded="false" aria-controls="colD" onclick="q_painel('D')">Afastados</button>
+      </div>
+      <div class="qstats">
+        <span>Ativos <b class="ok" id="cAtivos">0</b></span>
+        <span>Em processo <b class="proc" id="cProc">0</b></span>
+        <span>Afastados <b class="afast" id="cAfast">0</b></span>
+        <span>Desligados <b class="off" id="cOff">0</b></span>
+        <span title="Soma dos salários dos ativos">Folha <b id="cFolha">R$ 0,00</b></span>
+      </div>
+    </div>
     <div class="intake">
-      <div class="col">
+      <div class="col" id="colA">
         <div class="col-head"><span class="badge badge-a">A</span>
           <div><div class="col-title">Admissões</div><div class="col-help" title="O intervalo (ex.: 45 + 45) pode ser colado numa linha extra, é opcional.">Novo entra como Ativo; existente é reativado.</div></div>
         </div>
@@ -538,7 +598,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
           </div>
         </div>
       </div>
-      <div class="col">
+      <div class="col" id="colB">
         <div class="col-head"><span class="badge badge-b">B</span>
           <div><div class="col-title">Desligamentos</div><div class="col-help">Muda o status para Desligado.</div></div>
         </div>
@@ -557,7 +617,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
           </div>
         </div>
       </div>
-      <div class="col">
+      <div class="col" id="colC">
         <div class="col-head"><span class="badge badge-c">C</span>
           <div><div class="col-title">Em Processo</div><div class="col-help">Admissão ainda não concluída.</div></div>
         </div>
@@ -576,7 +636,7 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
           </div>
         </div>
       </div>
-      <div class="col">
+      <div class="col" id="colD">
         <div class="col-head"><span class="badge badge-d">D</span>
           <div><div class="col-title">Afastados</div><div class="col-help">Muda o status para Afastado; sai de Benefícios e da folha de ativos.</div></div>
         </div>
@@ -599,16 +659,6 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
 
     <div id="q_results" style="display:none">
       <div class="stickyhead" id="stickyhead">
-        <div class="cards">
-          <div class="card accent"><div class="lab">Ativos</div><div class="val ok" id="cAtivos">0</div></div>
-          <div class="card"><div class="lab">Em processo</div><div class="val proc" id="cProc">0</div></div>
-          <div class="card"><div class="lab">Afastados</div><div class="val afast" id="cAfast">0</div></div>
-          <div class="card"><div class="lab">Desligados</div><div class="val off" id="cOff">0</div></div>
-          <div class="card"><div class="lab">Folha (ativos)</div><div class="val money" id="cFolha">R$ 0,00</div></div>
-        </div>
-
-        <div class="dept-strip" id="deptStrip"></div>
-
         <div class="toolbar">
           <div class="search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
@@ -648,14 +698,14 @@ header.top{background:var(--dark);color:#fff;border-bottom:3px solid var(--ow-or
         <table>
           <thead>
             <tr>
-              <th class="cpf" style="width:132px">CPF</th>
-              <th style="width:28%">Colaborador</th>
-              <th>Departamento</th>
-              <th class="esc">Escala</th>
-              <th class="num">Salário</th>
-              <th style="width:150px">Status</th>
-              <th style="width:104px">Empresa</th>
-              <th style="width:36px"></th>
+              <th class="cpf" style="width:146px">CPF</th>
+              <th>Colaborador</th>
+              <th style="width:15%">Departamento</th>
+              <th class="esc" style="width:19%">Escala</th>
+              <th class="num" style="width:96px">Salário</th>
+              <th style="width:138px">Status</th>
+              <th style="width:84px">Empresa</th>
+              <th style="width:34px"></th>
             </tr>
           </thead>
           <tbody id="q_tbody"></tbody>
@@ -1352,11 +1402,7 @@ function q_render(){
   document.getElementById('cOff').textContent = off.length;
   document.getElementById('cFolha').textContent = q_money(folha);
 
-  var counts = {};
-  ativos.forEach(function(r){ counts[r.dept] = (counts[r.dept]||0)+1; });
-  document.getElementById('deptStrip').innerHTML = Object.keys(counts).sort().map(function(d){
-    return '<span class="dept-chip">'+q_esc(d)+'<b>'+counts[d]+'</b></span>';
-  }).join('');
+  q_rotulaDept(ativos);
 
   // conta CPFs repetidos no quadro inteiro (nao so no filtro) para sinalizar duplicidade.
   // precisa vir ANTES de q_filtered(), que usa esse mapa no filtro "CPF com problema".
@@ -1398,6 +1444,22 @@ function q_render(){
   computeSticky();
 }
 
+// abre um painel por vez; clicar de novo recolhe
+function q_painel(w){
+  ['A','B','C','D'].forEach(function(x){
+    var abre = x===w && !document.getElementById('col'+x).classList.contains('open');
+    document.getElementById('col'+x).classList.toggle('open', abre);
+    document.getElementById('act'+x).setAttribute('aria-expanded', abre?'true':'false');
+    if(abre) document.getElementById('box'+x+'_ADM').focus();
+  });
+  computeSticky();
+}
+// quantos ativos ha em cada departamento, no proprio seletor
+function q_rotulaDept(ativos){
+  var n={}; ativos.forEach(function(r){ n[r.deptKey]=(n[r.deptKey]||0)+1; });
+  var op=document.getElementById('fDept').options;
+  for(var i=1;i<op.length;i++) op[i].textContent = op[i].value+' ('+(n[op[i].value]||0)+')';
+}
 // mostra no proprio seletor quantos estao sem CPF, com CPF e com problema
 function q_atualizaFiltroCpf(){
   var sel=document.getElementById('fCpf'); if(!sel) return;
@@ -1429,9 +1491,9 @@ function q_rowHtml(r){
   var cargo = r.cargo ? q_esc(r.cargo) : '<span style="color:#c9c2bb">cargo não informado</span>';
   return '<tr class="'+rowCls+'">'
     + q_cpfCellHtml(r)
-    + '<td><div class="nm">'+q_esc(r.nome)+'</div><div class="role">'+cargo+'</div></td>'
-    + '<td>'+q_esc(r.dept)+'</td>'
-    + '<td class="esc">'+escTxt+interv+'</td>'
+    + '<td class="lin" title="'+q_esc(r.nome+(r.cargo?' — '+r.cargo:''))+'"><div class="nm">'+q_esc(r.nome)+'</div><div class="role">'+cargo+'</div></td>'
+    + '<td class="lin" title="'+q_esc(r.dept)+'">'+q_esc(r.dept)+'</td>'
+    + '<td class="esc lin" title="'+q_esc(r.escala+(r.intervalo?' · '+r.intervalo:''))+'">'+escTxt+interv+'</td>'
     + '<td class="num">'+sal+'</td>'
     + '<td><button class="pill '+pillClass(r.status)+'" title="Alterar status" onclick="openStatusMenu(event,\''+r.id+'\')"><span class="dot"></span>'+r.status+'<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button></td>'
     + '<td>'+q_empPill(r)+'</td>'
@@ -2736,6 +2798,7 @@ function showTab(name){
     var v=document.getElementById('view-'+t); if(v) v.style.display=(name===t)?'block':'none';
     var b=document.getElementById('tab-'+t); if(b) b.classList.toggle('active', name===t);
   });
+  if(name==='quadro') computeSticky();   // escondido, o topo fixo mede zero
   if(name!=='quadro' && q_BENEF_DIRTY){ q_BENEF_DIRTY=false; recarregar(); }
   if(name==='revisao' && typeof revisaoOnEnter==='function') revisaoOnEnter();
 }
