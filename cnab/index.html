@@ -74,7 +74,7 @@
   <header id="topHeader" style="border-top:3px solid transparent" class="h-16 bg-white border-b border-gray-200 flex justify-between items-center px-8 shadow-sm z-10">
     <div class="flex items-center gap-4">
       <!-- Voltar para a tela de pagamentos (a lista do CNAB fica salva no navegador) -->
-      <a href="../gestaodecontas/" id="btnVoltarPagamentos" title="Voltar para a tela de pagamentos" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 transition whitespace-nowrap">
+      <a href="../gestaodecontas/" id="btnVoltarPagamentos" onclick="return voltarPagamentos(event)" title="Voltar para a tela de pagamentos" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-600 hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 transition whitespace-nowrap">
         <i class="fas fa-arrow-left text-xs"></i> Pagamentos
       </a>
       <div>
@@ -659,6 +659,26 @@ function saveToStorage() {
 /* ============================================================
    NAVIGATION
 ============================================================ */
+// Botão "← Pagamentos". Se você chegou aqui pela tela de pagamentos (nesta aba), volta pelo
+// histórico, igual ao voltar do navegador: a tela reaparece como estava, sem reler a planilha.
+// Se o gerador foi aberto por outro caminho, vale o link normal.
+function voltarPagamentos(ev) {
+  if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1)) return true; // abrir em outra aba ou janela
+  const alvo = new URL('../gestaodecontas/', location.href);
+  let veioDePagamentos = false;
+  try {
+    const ref = new URL(document.referrer);
+    veioDePagamentos = ref.origin === alvo.origin && ref.pathname.replace(/index\.html$/, '') === alvo.pathname;
+  } catch (e) {}
+  if (!veioDePagamentos || history.length < 2) return true;
+  let saiu = false;
+  window.addEventListener('pagehide', () => { saiu = true; }, { once: true });
+  history.back();
+  // Garantia: se por algum motivo o voltar não sair desta página, abre a tela de pagamentos
+  setTimeout(() => { if (!saiu) location.href = alvo.href; }, 1500);
+  return false;
+}
+
 function switchView(id) {
   document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
   document.getElementById('nav-'+id).classList.add('active');
