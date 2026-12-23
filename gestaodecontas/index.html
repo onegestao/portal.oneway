@@ -113,6 +113,9 @@ html,body{height:100%;background:#FFFFFF;color:var(--text1);font-family:-apple-s
 .rec-count{font-size:10px;color:var(--text3)}
 .btn-exp{background:#FFFFFF;border:1px solid var(--border);border-radius:var(--rs);color:var(--text2);padding:4px 10px;font-size:10px;cursor:pointer;transition:all .15s}
 .btn-exp:hover{border-color:var(--orange);color:var(--orange)}
+.btn-cnab{background:var(--orange);border:1px solid var(--orange);border-radius:var(--rs);color:#fff;padding:4px 10px;font-size:10px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-cnab:hover{background:var(--orange-h);border-color:var(--orange-h)}
+.btn-cnab:disabled{background:#FFFFFF;border-color:var(--border);color:var(--text3);font-weight:400;cursor:default}
 .tbl-box{flex:1;overflow:auto;border:1px solid var(--border);border-radius:var(--r);box-shadow:0 1px 3px rgba(0,0,0,.04)}
 table{width:100%;border-collapse:collapse;font-size:12px;background:#FFFFFF;table-layout:auto}
 thead{position:sticky;top:0;z-index:9}
@@ -471,6 +474,7 @@ tr.sel td{background:#FFF1E6}
             <div class="tbl-actions">
               <span class="rec-count" id="rec-count">—</span>
               <button class="btn-exp" onclick="exportCSV()">⬇ CSV</button>
+              <button class="btn-cnab" id="btn-cnab" onclick="enviarPendentesCnab()" disabled>Sem pendentes para CNAB</button>
             </div>
           </div>
           <div class="sel-bar" id="sel-bar">
@@ -1338,6 +1342,7 @@ function applyFilters() {
   renderChart();
   renderTable();
   renderSelBar();
+  renderBtnCnab();
 }
 
 function doSort(col) {
@@ -2115,6 +2120,113 @@ function rebuildStatusPills() {
     if (S.f.status.includes(s)) el.classList.add('active');
     ps.appendChild(el);
   });
+}
+
+// ═══════════════ ENVIAR PENDENTES PARA O GERADOR DE CNAB ═══════════════
+// O gerador (../cnab/) fica neste mesmo site e guarda a lista de cada empresa no
+// navegador, na chave oneway_pagamentos_v1__<ID da empresa>. O botão grava ali os
+// PENDENTES (substituindo a lista anterior daquela empresa) e abre o gerador já
+// na tela "Gerar CNAB". Nada é alterado na planilha: o status segue PENDENTE
+// até a conciliação do OFX.
+const CNAB_URL = '../cnab/';
+const CNAB_CHAVE = 'oneway_pagamentos_v1__';
+
+// Empresa da planilha (coluna P) → conta Inter cadastrada no gerador de CNAB.
+// Regra fechada de propósito: nome que não bate exatamente fica de fora.
+function cnabEmpresaId(nome) {
+  const n = normM(nome).replace(/[^A-Z0-9]+/g, ' ').trim();
+  if (!n) return null;
+  if (/^(ONE( WAY)? )?ADM(INISTRADORA)?( DE MAO DE OBRA)?( LTDA)?$/.test(n)) return 'ADM';
+  if (/^(ONE( WAY)? )?GESTAO( DE MAO DE OBRA)?( LTDA)?$/.test(n)) return 'GESTAO';
+  // Outras empresas: só se o apelido cadastrado no gerador for igual ao nome da planilha
+  try {
+    const extras = JSON.parse(localStorage.getItem('pagadoresCustom') || '[]');
+    const p = (Array.isArray(extras) ? extras : []).find(x => x && x.id &&
+      String(x.banco || '077') === '077' &&
+      normM(x.apelido).replace(/[^A-Z0-9]+/g, ' ').trim() === n);
+    return p ? p.id : null;
+  } catch (e) { return null; }
+}
+// Mesma regra de categoria do gerador (define o prefixo de conciliação do lançamento)
+function cnabCategoria(motivo) {
+  const m = (motivo || '').toUpperCase();
+  if (/\bVR\b|REFEI[ÇC]/.test(m)) return 'VR';
+  if (/\bVT\b|TRANSPORTE/.test(m)) return 'VT';
+  if (/REEMB|RESSARC/.test(m)) return 'RMB';
+  return 'OUT';
+}
+// Junta os PENDENTES da empresa selecionada no topo (ou de todas), separados por conta
+// pagadora. Não olha os filtros da tela: vai tudo que está pendente.
+function pendentesParaCnab() {
+  const out = { porEmp: {}, qt: 0, total: 0, boleto: 0, semEmp: 0 };
+  rowsEmpresa().forEach(r => {
+    if (r.status !== 'PENDENTE') return;
+    if (/BOLETO/.test(normM(r.banco))) { out.boleto++; return; }   // o CNAB daqui é Pix
+    const id = cnabEmpresaId(r.empresa);
+    if (!id) { out.semEmp++; return; }
+    const doc = String(r.cpf || '').replace(/\D/g, '');
+    const valor = Math.round((+r.valor || 0) * 100) / 100;
+    const valid = (doc.length === 11 || doc.length === 14) && valor > 0;
+    (out.porEmp[id] = out.porEmp[id] || []).push({
+      id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random()),
+      dataLanc: r.dataRef ? fmtD(r.dataRef) : '',
+      nome: r.nome || '',
+      motivo: r.descricao || '',
+      valor: valor,
+      vencimento: r.venc ? fmtD(r.venc) : '',
+      cpf: doc,
+      categoria: cnabCategoria(r.descricao),
+      valid: valid,
+      warn: !valid,
+      bancNome: r.banco || '',
+      bancCod: String(r.nbco || '').replace(/\D/g, ''),
+      bancAg: String(r.agencia || '').replace(/\D/g, ''),
+      bancConta: r.conta || '',
+      linhaPlanilha: r.linha || 0   // linha na planilha de origem (o gerador não usa)
+    });
+    out.qt++;
+    out.total += valor;
+  });
+  return out;
+}
+function renderBtnCnab() {
+  const b = document.getElementById('btn-cnab');
+  if (!b) return;
+  const p = pendentesParaCnab();
+  const fora = [];
+  if (p.boleto) fora.push(fmtN(p.boleto) + ' boleto(s) fora');
+  if (p.semEmp) fora.push(fmtN(p.semEmp) + ' sem empresa fora');
+  const sufixo = fora.length ? ' · ' + fora.join(' · ') : '';
+  const ids = Object.keys(p.porEmp);
+  b.disabled = !p.qt;
+  b.textContent = p.qt
+    ? '➜ Enviar ' + fmtN(p.qt) + ' pendente(s) para CNAB · ' + fmtR(p.total) + sufixo
+    : 'Sem pendentes para CNAB' + sufixo;
+  b.title = p.qt
+    ? 'Leva os pendentes de ' + (S.emp || 'todas as empresas') + ' para o gerador de CNAB, substituindo a lista que estiver lá.' +
+      (ids.length > 1 ? ' Por empresa: ' + ids.map(id => id + ' ' + p.porEmp[id].length).join(', ') + '.' : '')
+    : 'Nenhum lançamento PENDENTE para enviar.';
+}
+function enviarPendentesCnab() {
+  const p = pendentesParaCnab();
+  const ids = Object.keys(p.porEmp);
+  if (!ids.length) { renderBtnCnab(); return; }
+  try {
+    ids.forEach(id => {
+      localStorage.setItem(CNAB_CHAVE + id, JSON.stringify({
+        lancamentos: p.porEmp[id], filter: 'ALL', cnabExcluded: [], cnabBancoFiltro: 'ALL'
+      }));
+    });
+    const abrir = ids.includes('ADM') ? 'ADM' : ids[0];
+    localStorage.setItem('empresaAtivaPagDiv', abrir);
+    // O gerador lê esta chave ao abrir e cai direto na tela indicada. Se houver
+    // CPF/CNPJ inválido, abre na conferência, onde a linha aparece marcada para corrigir.
+    sessionStorage.setItem('viewAposTrocaPD', p.porEmp[abrir].some(l => !l.valid) ? 'preview' : 'cnab');
+  } catch (e) {
+    alert('Não consegui gravar a lista no navegador: ' + e.message);
+    return;
+  }
+  location.href = CNAB_URL;
 }
 
 // ═══════════════ EXPORT ═══════════════
