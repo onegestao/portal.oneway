@@ -294,6 +294,7 @@ tr:last-child td{border-bottom:none}
 tr.sel td{background:#FFF1E6}
 .st-click{cursor:pointer;border-radius:20px;display:inline-block;transition:box-shadow .12s}
 .st-click:hover{box-shadow:0 0 0 2px rgba(244,118,32,.35)}
+.emp-click{border-radius:6px}
 .sel-bar{display:none;align-items:center;gap:12px;background:#171717;color:#E8E8E8;border-radius:10px;padding:8px 12px;margin-bottom:9px;font-size:12px;flex-wrap:wrap}
 .sel-bar.open{display:flex}
 .sel-bar strong{color:#fff}
@@ -480,6 +481,7 @@ tr.sel td{background:#FFF1E6}
           <div class="sel-bar" id="sel-bar">
             <span><strong id="sb-count">0</strong> selecionado(s) &middot; <span class="sb-val" id="sb-total">R$ 0,00</span></span>
             <button class="sb-btn" onclick="abrirModalStatus()">&#9998; Alterar status / data de pagamento</button>
+            <button class="sb-btn" onclick="abrirModalEmpresa()">&#9998; Alterar empresa</button>
             <button class="sb-lnk" onclick="limparSelecao()">&#10005; Limpar seleção</button>
           </div>
           <div class="tbl-box">
@@ -618,6 +620,30 @@ tr.sel td{background:#FFF1E6}
       <div style="display:flex;gap:8px">
         <button class="btn-sec" style="width:auto;padding:8px 16px" id="st-cancel" onclick="fecharModalStatus()">Cancelar</button>
         <button class="btn-up" style="padding:8px 20px" id="st-apply" onclick="aplicarStatus()">Gravar na planilha</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL EMPRESA (coluna P) ══════════ -->
+<div class="mod-ov" id="em-ov">
+  <div class="mod">
+    <div class="mod-h">
+      <div class="mod-t" id="em-ttl">&#9998; Corrigir empresa na planilha</div>
+      <button class="mod-x" onclick="fecharModalEmpresa()">&#10005;</button>
+    </div>
+    <div class="st-form" id="em-form">
+      <label>Empresa correta (coluna P)
+        <select id="em-emp" onchange="renderModalEmpresa()"></select>
+      </label>
+      <span class="st-note">Grava direto na planilha original. As opções são a lista padrão da coluna Empresa. Só altera a linha se nome, valor e empresa ainda forem os mesmos lidos pela ferramenta.</span>
+    </div>
+    <div class="mod-b" id="em-body"></div>
+    <div class="mod-f">
+      <div class="conc-sum" id="em-sum"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sec" style="width:auto;padding:8px 16px" id="em-cancel" onclick="fecharModalEmpresa()">Cancelar</button>
+        <button class="btn-up" style="padding:8px 20px" id="em-apply" onclick="aplicarEmpresa()">Gravar na planilha</button>
       </div>
     </div>
   </div>
@@ -772,6 +798,8 @@ function resolveCompetencia(comp, d1, d2) {
 function parseApiData(dados) {
   const _b = dados.beneficios || [];
   S.apiTemEmpresa = !_b.length || Object.prototype.hasOwnProperty.call(_b[0], 'empresa');
+  // Lista padrão da coluna Empresa (lista suspensa da coluna P), enviada pelo script do Google a partir da v7
+  S.empPadrao = Array.isArray(dados.empresas) ? dados.empresas.map(e => cleanText(e).toUpperCase()).filter(Boolean) : null;
   S.all = (dados.beneficios || []).map(r => {
     const desc = cleanText(r.descricao);
     const dRef = parseFlexDate(r.dataRef);
@@ -1505,7 +1533,9 @@ function renderTable() {
       <td class="td-st">${grava && r.linha > 0
         ? `<span class="st-click" onclick="abrirStatusLinha(${r.linha})" title="Clique para alterar o status desta linha${r.dataPgto ? ' · pago em ' + fmtD(r.dataPgto) : ''}">${badge(r.status)}</span>`
         : badge(r.status)}</td>
-      <td class="td-emp">${empTag(r.empresa)}</td>
+      <td class="td-emp">${grava && r.linha > 0
+        ? `<span class="st-click emp-click" onclick="abrirEmpresaLinha(${r.linha})" title="Clique para corrigir a empresa desta linha">${empTag(r.empresa)}</span>`
+        : empTag(r.empresa)}</td>
     </tr>`).join('');
 
   document.getElementById('pg-info').textContent =
@@ -2108,6 +2138,120 @@ async function aplicarStatus() {
     document.getElementById('st-sum').innerHTML = `<span style="color:#DC2626">Erro: ${empEsc(err.message)}</span>`;
   }
 }
+// ═══════════════ EMPRESA (coluna P) — correção pela ferramenta ═══════════════
+// Clicar na etiqueta da empresa (ou em "Alterar empresa", na barra de seleção) abre a
+// janela de correção. As opções são a lista padrão da coluna Empresa, enviada pelo
+// script do Google (a lista suspensa da coluna P). O script só grava se nome, valor
+// e empresa da linha ainda forem os mesmos que a ferramenta leu.
+const EM = { linhas: [], gravando: false };
+function empresasPadrao() {
+  if (S.empPadrao && S.empPadrao.length) return S.empPadrao.slice();
+  // script antigo (não envia a lista): usa as empresas que já aparecem na planilha
+  return [...new Set(S.all.map(r => r.empresa).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+function abrirEmpresaLinha(l) {
+  const r = S.all.find(x => x.linha === l);
+  if (r) abrirModalEmpresa([r]);
+}
+function abrirModalEmpresa(linhas) {
+  if (!podeGravar()) { alert('Os dados vieram de um arquivo .xlsx local. Para gravar na planilha, carregue pelo Google Drive.'); return; }
+  EM.linhas = linhas || linhasSelecionadas();
+  if (!EM.linhas.length) return;
+  const lista = empresasPadrao();
+  if (!lista.length) { alert('Não encontrei a lista de empresas da coluna Empresa da planilha.'); return; }
+  const sel = document.getElementById('em-emp');
+  sel.innerHTML = lista.map(e => '<option value="' + empEsc(e) + '">' + empEsc(e) + '</option>').join('');
+  // Já deixa escolhida a primeira empresa da lista diferente da atual (o caso comum é trocar uma pela outra)
+  const atuais = new Set(EM.linhas.map(r => r.empresa || ''));
+  sel.value = (atuais.size === 1 && lista.find(e => !atuais.has(e))) || lista[0];
+  document.getElementById('em-ttl').innerHTML = '&#9998; Corrigir empresa na planilha <span style="font-size:11px;color:var(--text3);font-weight:600">· ' + EM.linhas.length + ' linha(s)</span>';
+  const ap = document.getElementById('em-apply');
+  ap.style.display = ''; ap.disabled = false; ap.innerHTML = 'Gravar na planilha';
+  const cancel = document.getElementById('em-cancel');
+  cancel.disabled = false; cancel.textContent = 'Cancelar';
+  document.getElementById('em-form').classList.remove('hidden');
+  renderModalEmpresa();
+  document.getElementById('em-ov').classList.add('open');
+}
+function renderModalEmpresa() {
+  const nova = document.getElementById('em-emp').value;
+  const muda = EM.linhas.filter(r => (r.empresa || '') !== nova);
+  const igual = EM.linhas.filter(r => (r.empresa || '') === nova);
+  const linha = (r, off) =>
+    '<div class="conc-row ' + (off ? 'same' : '') + '">' +
+      '<div class="conc-info">' +
+        '<div class="conc-nm">' + empEsc(r.nome) + ' <span style="font-weight:400;color:var(--text3)">· linha ' + r.linha + '</span></div>' +
+        '<div class="conc-dt">' + empEsc(r.descricao || '') + ' · venc. ' + fmtD(r.venc) + '</div>' +
+      '</div>' +
+      '<span>' + empTag(r.empresa) + '<span class="st-arrow">&#8594;</span>' + (off ? '<span style="font-size:10px;color:var(--text3)">sem alteração</span>' : empTag(nova)) + '</span>' +
+      '<span class="conc-val">' + fmtR(r.valor) + '</span>' +
+    '</div>';
+  let html = '';
+  if (muda.length) html += '<div class="conc-sec">Vão ser gravadas</div>' + muda.map(r => linha(r, false)).join('');
+  if (igual.length) html += '<div class="conc-sec">Já estão nessa empresa — nada a fazer</div>' + igual.map(r => linha(r, true)).join('');
+  document.getElementById('em-body').innerHTML = html;
+  document.getElementById('em-sum').textContent = muda.length + ' linha(s) para gravar' + (igual.length ? ' · ' + igual.length + ' sem alteração' : '');
+  document.getElementById('em-apply').disabled = !muda.length;
+}
+function fecharModalEmpresa() {
+  if (EM.gravando) return;
+  document.getElementById('em-ov').classList.remove('open');
+}
+async function aplicarEmpresa() {
+  const nova = document.getElementById('em-emp').value;
+  const lista = EM.linhas.filter(r => (r.empresa || '') !== nova);
+  if (!nova || !lista.length) return;
+  const updates = lista.map(r => ({ linha: r.linha, nome: r.nome, valor: r.valor, empresaLida: r.empresa || '', empresa: nova }));
+  const btn = document.getElementById('em-apply');
+  const cancel = document.getElementById('em-cancel');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="conc-spin"></span>Gravando na planilha...';
+  cancel.disabled = true;
+  EM.gravando = true;
+  try {
+    const resp = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'atualizarEmpresa', updates })
+    });
+    const res = JSON.parse(await resp.text());
+    if (!res.ok) {
+      if (/Acao desconhecida/i.test(res.erro || '')) throw new Error('O script do Google ainda é a versão antiga. Publique a v7 no Apps Script (nova versão da implantação).');
+      throw new Error(res.erro || 'Erro desconhecido');
+    }
+    // Atualiza na tela as linhas gravadas (sem recarregar e sem perder filtros)
+    const gravadas = new Set((res.gravadas || []).map(Number));
+    lista.forEach(r => {
+      if (!gravadas.has(r.linha)) return;
+      r.empresa = nova;
+      S.sel.delete(r.linha);
+    });
+    let html = '<div class="conc-sec">Resultado da gravação</div>';
+    html += '<div class="conc-row"><div class="conc-info"><span class="res-ok">&#10003; ' + res.aplicados + ' linha(s) gravada(s)</span> — coluna P = ' + empEsc(nova) + '</div></div>';
+    if (res.pulados && res.pulados.length) {
+      html += '<div class="conc-sec">&#9888; Puladas (não alteradas)</div>';
+      html += res.pulados.map(p => '<div class="conc-nf"><span class="res-skip">linha ' + p.linha + '</span> · ' + empEsc(p.nome || '') + ' — ' + empEsc(p.motivo) + '</div>').join('');
+      html += '<div class="conc-nf">Dica: clique em "Atualizar dados" no topo para reler a planilha e tentar de novo.</div>';
+    }
+    document.getElementById('em-form').classList.add('hidden');
+    document.getElementById('em-body').innerHTML = html;
+    document.getElementById('em-sum').textContent = res.modo || '';
+    btn.style.display = 'none';
+    cancel.disabled = false;
+    cancel.textContent = 'Fechar';
+    EM.gravando = false;
+    renderEmpSwitcher();
+    applyFilters();
+    renderResumo();
+  } catch (err) {
+    EM.gravando = false;
+    btn.disabled = false;
+    btn.innerHTML = 'Tentar novamente';
+    cancel.disabled = false;
+    document.getElementById('em-sum').innerHTML = '<span style="color:#DC2626">Erro: ' + empEsc(err.message) + '</span>';
+  }
+}
+
 // Recria os botões de status da barra lateral mantendo os que estavam ativos
 function rebuildStatusPills() {
   const sts = [...new Set(S.all.map(r => r.status).filter(Boolean))];
